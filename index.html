@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aventura das Palavras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --ink:       #1A1A2E;
+  --ink-soft:  #4A4A6A;
+  --ink-muted: #9090B0;
+  --page:      #F7F6FF;
+  --surface:   #FFFFFF;
+  --border:    #E4E2F5;
+
+  --violet:    #5C4FE8;
+  --violet-lt: #EBE9FF;
+  --violet-dk: #3D33C0;
+  --teal:      #00B4A6;
+  --teal-lt:   #E0F7F5;
+  --amber:     #F5A623;
+  --amber-lt:  #FFF4DC;
+  --rose:      #E84F7B;
+  --rose-lt:   #FFE8F0;
+  --green:     #22C55E;
+  --green-lt:  #DCFCE7;
+  --red:       #EF4444;
+  --red-lt:    #FEE2E2;
+
+  --radius-sm: 10px;
+  --radius:    18px;
+  --radius-lg: 28px;
+
+  --shadow-sm: 0 2px 8px rgba(92,79,232,0.08);
+  --shadow:    0 8px 32px rgba(92,79,232,0.12);
+  --shadow-lg: 0 20px 60px rgba(92,79,232,0.18);
+
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--page);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: var(--ink);
+}
+
+/* Background decoration */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 10%, rgba(92,79,232,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 80% 90%, rgba(0,180,166,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   APP SHELL
+   ============================================================ */
+#app {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--border);
+}
+
+/* ============================================================
+   TELAS
+   ============================================================ */
+.tela { display: none; }
+.tela.ativa {
+  display: block;
+  animation: fadeUp 0.35s cubic-bezier(.22,.68,0,1.2) both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   BOTÃO VOLTAR
+   ============================================================ */
+.btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1.5px solid var(--border);
+  border-radius: 40px;
+  padding: 7px 16px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 24px;
+}
+.btn-voltar:hover {
+  background: var(--violet-lt);
+  border-color: var(--violet);
+  color: var(--violet);
+}
+.btn-voltar svg { width: 14px; height: 14px; }
+
+/* ============================================================
+   TIPOGRAFIA UTILITÁRIA
+   ============================================================ */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+.subtitle {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+/* ============================================================
+   TELA 1 — INÍCIO
+   ============================================================ */
+.inicio-hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.inicio-hero .hero-icon {
+  font-size: 52px;
+  display: block;
+  margin-bottom: 14px;
+  filter: drop-shadow(0 4px 12px rgba(92,79,232,0.2));
+}
+.inicio-hero .display { font-size: 2.2rem; }
+.inicio-hero .accent {
+  background: linear-gradient(135deg, var(--violet), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.campo-grupo { margin-bottom: 18px; }
+.campo-grupo label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+}
+.campo-grupo input, .campo-grupo select {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--page);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.campo-grupo input:focus, .campo-grupo select:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgba(92,79,232,0.1);
+}
+
+.pills-info {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.pill {
+  background: var(--violet-lt);
+  color: var(--violet);
+  padding: 5px 13px;
+  border-radius: 40px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* ============================================================
+   BOTÕES PRINCIPAIS
+   ============================================================ */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 15px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: 0.02em;
+}
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--violet);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(92,79,232,0.3);
+}
+.btn-primary:hover {
+  background: var(--violet-dk);
+  box-shadow: 0 8px 24px rgba(92,79,232,0.4);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--page);
+  color: var(--ink-soft);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover {
+  background: var(--violet-lt);
+  border-color: var(--violet);
+  color: var(--violet);
+}
+
+.btn-green {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(34,197,94,0.28);
+}
+.btn-green:hover {
+  background: #16a34a;
+  transform: translateY(-1px);
+}
+
+.btn-sm {
+  width: auto;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn + .btn { margin-top: 10px; }
+
+/* ============================================================
+   TELA 2 — MAPA
+   ============================================================ */
+.mapa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 12px;
+}
+.mapa-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+.badge-pontos {
+  background: var(--amber-lt);
+  color: #a65c00;
+  padding: 6px 14px;
+  border-radius: 40px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1.5px solid #f5d08a;
+}
+
+.jogador-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--violet-lt);
+  border: 1.5px solid rgba(92,79,232,0.15);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+.jogador-avatar {
+  font-size: 36px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.jogador-info .nome { font-weight: 700; font-size: 1rem; color: var(--ink); }
+.jogador-info .sub  { font-size: 0.8rem; color: var(--ink-soft); margin-top: 2px; }
+
+.mapa-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.nivel-node {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  cursor: default;
+  transition: transform 0.2s, box-shadow 0.2s;
+  position: relative;
+  border: 2px solid var(--border);
+  background: var(--page);
+  gap: 2px;
+}
+.nivel-node .n-emoji { font-size: 1rem; }
+.nivel-node .n-num   { font-size: 0.65rem; font-weight: 700; color: var(--ink-muted); }
+
+.nivel-node.desbloqueado {
+  cursor: pointer;
+  background: var(--violet-lt);
+  border-color: rgba(92,79,232,0.3);
+}
+.nivel-node.desbloqueado .n-num { color: var(--violet); }
+.nivel-node.desbloqueado:hover {
+  transform: scale(1.08);
+  box-shadow: var(--shadow-sm);
+}
+
+.nivel-node.completo {
+  background: var(--green-lt);
+  border-color: var(--green);
+}
+.nivel-node.completo .n-num { color: var(--green); }
+
+.nivel-node.atual {
+  background: var(--violet);
+  border-color: var(--violet-dk);
+  box-shadow: 0 4px 16px rgba(92,79,232,0.35);
+  cursor: pointer;
+  animation: pulse 2s infinite;
+}
+.nivel-node.atual .n-emoji { filter: none; }
+.nivel-node.atual .n-num   { color: rgba(255,255,255,0.85); }
+
+@keyframes pulse {
+  0%,100% { box-shadow: 0 4px 16px rgba(92,79,232,0.35); }
+  50%      { box-shadow: 0 4px 24px rgba(92,79,232,0.6); }
+}
+
+/* ============================================================
+   TELA 3 — JOGO HUD
+   ============================================================ */
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.hud-nivel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--violet);
+  background: var(--violet-lt);
+  padding: 5px 12px;
+  border-radius: 40px;
+  white-space: nowrap;
+}
+.hud-xp-wrap {
+  flex: 1;
+  min-width: 80px;
+  height: 6px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.hud-xp {
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet), var(--teal));
+  border-radius: 6px;
+  transition: width 0.5s ease;
+}
+.hud-pontos {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #a65c00;
+  background: var(--amber-lt);
+  padding: 5px 10px;
+  border-radius: 40px;
+  white-space: nowrap;
+}
+.hud-vidas {
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+}
+
+/* Timer */
+.timer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.timer-wrap {
+  flex: 1;
+  height: 5px;
+  background: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.timer-bar {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1s linear, background 1s;
+}
+.timer-ok    { background: var(--green); }
+.timer-warn  { background: var(--amber); }
+.timer-danger{ background: var(--red); }
+.timer-num {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  min-width: 26px;
+  text-align: right;
+}
+
+/* Dica */
+.dica-box {
+  background: var(--amber-lt);
+  border: 1.5px solid #f5d08a;
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: #7a4f00;
+  margin-bottom: 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.dica-box.visivel { display: flex; }
+
+/* Card pergunta */
+.card-pergunta {
+  background: var(--page);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  position: relative;
+}
+.tipo-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 40px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+  color: white;
+}
+.card-pergunta .emoji-q {
+  font-size: 44px;
+  display: block;
+  margin-bottom: 12px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.08));
+}
+.card-pergunta .enunciado {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.pergunta-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-top: 10px;
+}
+
+/* Alternativas */
+.alternativas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.alt-btn {
+  padding: 14px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+  color: var(--ink);
+  text-align: center;
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+.alt-btn:hover:not(:disabled) {
+  border-color: var(--violet);
+  background: var(--violet-lt);
+  color: var(--violet);
+  transform: translateY(-1px);
+}
+.alt-btn.correta  {
+  background: var(--green-lt);
+  border-color: var(--green);
+  color: #15803d;
+}
+.alt-btn.errada   {
+  background: var(--red-lt);
+  border-color: var(--red);
+  color: #b91c1c;
+}
+.alt-btn:disabled { cursor: default; }
+
+/* Feedback */
+.feedback-box {
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: none;
+  align-items: flex-start;
+  gap: 10px;
+}
+.feedback-box.mostrar { display: flex; }
+.feedback-box.certo   { background: var(--green-lt); border: 1.5px solid #86efac; }
+.feedback-box.errado  { background: var(--red-lt);   border: 1.5px solid #fca5a5; }
+.feedback-icone { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.feedback-titulo { font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+.feedback-msg    { font-size: 0.8rem; color: var(--ink-soft); margin-top: 3px; line-height: 1.4; }
+
+/* Barra inferior */
+.jogo-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ============================================================
+   MODAL FIM DE VIDAS
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,26,46,0.6);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.aberto { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: fadeUp 0.3s ease;
+}
+.modal-box .modal-icon { font-size: 52px; margin-bottom: 14px; display: block; }
+.modal-box h3 { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 8px; }
+.modal-box p  { font-size: 0.9rem; color: var(--ink-soft); margin-bottom: 20px; }
+
+/* ============================================================
+   TELA 4 — RESULTADO
+   ============================================================ */
+.resultado-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.resultado-header .big-icon { font-size: 64px; display: block; margin-bottom: 12px; }
+.resultado-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--ink);
+}
+.resultado-header p { font-size: 0.9rem; color: var(--ink-soft); margin-top: 5px; }
+
+.estrelas {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 16px 0;
+  font-size: 2rem;
+}
+.estrela-on  { filter: none; }
+.estrela-off { filter: grayscale(1) opacity(0.3); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+.stat-card {
+  background: var(--page);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 12px;
+  text-align: center;
+}
+.stat-card .valor {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--violet);
+  line-height: 1;
+}
+.stat-card .label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Conquista */
+.conquista-card {
+  display: none;
+  background: linear-gradient(135deg, var(--amber-lt), #fff3c4);
+  border: 1.5px solid #f5d08a;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.conquista-card.visivel { display: block; }
+.conquista-card .c-emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
+.conquista-card .c-nome  { font-weight: 800; color: var(--ink); font-size: 0.95rem; }
+.conquista-card .c-desc  { font-size: 0.8rem; color: var(--ink-soft); margin-top: 3px; }
+
+/* ============================================================
+   TELA 5 — FIM
+   ============================================================ */
+.fim-header { text-align: center; margin-bottom: 24px; }
+.fim-header .big-icon { font-size: 72px; display: block; margin-bottom: 14px; }
+.fim-header h2 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--ink);
+}
+.fim-header p { font-size: 0.95rem; color: var(--ink-soft); margin-top: 6px; }
+
+/* ============================================================
+   CONFETTI
+   ============================================================ */
+.confetti-wrap {
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+.cp {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media(max-width: 480px) {
+  #app { padding: 24px 18px; }
+  .alternativas { grid-template-columns: 1fr; }
+  .display { font-size: 1.7rem; }
+  .mapa-grid { grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .nivel-node .n-emoji { font-size: 0.85rem; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== TELA 1: INÍCIO ===== -->
+  <div id="tela-inicio" class="tela ativa">
+    <div class="inicio-hero">
+      <span class="hero-icon">📚</span>
+      <div class="eyebrow">Aprendizado de Português</div>
+      <h1 class="display">Aventura das <span class="accent">Palavras</span></h1>
+      <p class="subtitle">10 níveis, do básico ao avançado. Aprenda com diversão!</p>
+    </div>
+
+    <div class="campo-grupo">
+      <label>Seu nome</label>
+      <input type="text" id="input-nome" placeholder="Como podemos te chamar?" maxlength="20" />
+    </div>
+    <div class="campo-grupo">
+      <label>Sua idade</label>
+      <input type="number" id="input-idade" placeholder="Ex: 12" min="4" max="99" />
+    </div>
+
+    <button class="btn btn-primary" onclick="comecarJogo()">
+      Começar Aventura →
+    </button>
+
+    <div class="pills-info">
+      <span class="pill">🏆 10 Níveis</span>
+      <span class="pill">⭐ Conquistas</span>
+      <span class="pill">🎉 Para todas as idades</span>
+    </div>
+  </div>
+
+  <!-- ===== TELA 2: MAPA ===== -->
+  <div id="tela-mapa" class="tela">
+    <button class="btn-voltar" onclick="voltarInicio()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Início
+    </button>
+
+    <div class="jogador-card">
+      <div class="jogador-avatar" id="avatar-mapa">🦊</div>
+      <div class="jogador-info">
+        <div class="nome" id="nome-mapa-display">—</div>
+        <div class="sub" id="sub-mapa-display">Aventureiro das palavras</div>
+      </div>
+      <div class="badge-pontos" id="total-pontos-badge" style="margin-left:auto;">⭐ 0 pts</div>
+    </div>
+
+    <div class="mapa-header">
+      <h2>Mapa de Níveis</h2>
+    </div>
+
+    <div class="mapa-grid" id="mapa-grid"></div>
+
+    <button class="btn btn-primary" id="btn-jogar-nivel" onclick="iniciarNivel()">
+      ▶ Jogar Nível 1
+    </button>
+  </div>
+
+  <!-- ===== TELA 3: JOGO ===== -->
+  <div id="tela-jogo" class="tela">
+    <button class="btn-voltar" onclick="confirmarVoltarMapa()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Mapa
+    </button>
+
+    <div class="hud">
+      <span class="hud-nivel" id="hud-nivel">Nível 1</span>
+      <div class="hud-xp-wrap">
+        <div class="hud-xp" id="hud-xp" style="width:0%"></div>
+      </div>
+      <span class="hud-pontos" id="hud-pontos">⭐ 0</span>
+      <span class="hud-vidas" id="hud-vidas">❤️❤️❤️</span>
+    </div>
+
+    <div class="timer-row">
+      <div class="timer-wrap">
+        <div class="timer-bar timer-ok" id="timer-bar"></div>
+      </div>
+      <span class="timer-num" id="timer-num">30</span>
+    </div>
+
+    <div class="dica-box" id="dica-box">
+      <span>💡</span>
+      <span id="dica-texto"></span>
+    </div>
+
+    <div class="card-pergunta" id="card-pergunta">
+      <span class="tipo-tag" id="tipo-tag" style="background:var(--violet);">Letra</span>
+      <span class="emoji-q" id="emoji-q">🔤</span>
+      <p class="enunciado" id="enunciado">Carregando...</p>
+      <p class="pergunta-num" id="pergunta-num">1 de 5</p>
+    </div>
+
+    <div class="alternativas" id="area-alt"></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <span class="feedback-icone" id="fb-icone">✅</span>
+      <div>
+        <div class="feedback-titulo" id="fb-titulo"></div>
+        <div class="feedback-msg" id="fb-msg"></div>
+      </div>
+    </div>
+
+    <div class="jogo-footer">
+      <button class="btn btn-secondary btn-sm" onclick="mostrarDica()" id="btn-dica">💡 Dica</button>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+
+  <!-- ===== TELA 4: RESULTADO ===== -->
+  <div id="tela-resultado" class="tela">
+    <div class="resultado-header">
+      <span class="big-icon" id="res-icon">🏆</span>
+      <h2 id="res-titulo">Muito bem!</h2>
+      <p id="res-sub">Você completou o nível!</p>
+    </div>
+
+    <div class="estrelas" id="estrelas-res">
+      <span>⭐</span><span>⭐</span><span>⭐</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="valor" id="stat-acertos">0/5</div>
+        <div class="label">Acertos</div>
+      </div>
+      <div class="stat-card">
+        <div class="valor" id="stat-pontos">0</div>
+        <div class="label">Pontos ganhos</div>
+      </div>
+      <div class="stat-card">
+        <div class="valor" id="stat-tempo">0s</div>
+        <div class="label">Tempo médio</div>
+      </div>
+      <div class="stat-card">
+        <div class="valor" id="stat-nivel">1</div>
+        <div class="label">Nível</div>
+      </div>
+    </div>
+
+    <div class="conquista-card" id="conquista-card">
+      <span class="c-emoji" id="c-emoji">🏅</span>
+      <div class="c-nome" id="c-nome">Conquista!</div>
+      <div class="c-desc" id="c-desc"></div>
+    </div>
+
+    <button class="btn btn-green" id="btn-proximo" onclick="proximoNivel()">▶ Próximo Nível</button>
+    <button class="btn btn-secondary" onclick="irParaMapa()">🗺 Ver Mapa</button>
+    <button class="btn btn-secondary" onclick="voltarInicio()">🏠 Início</button>
+  </div>
+
+  <!-- ===== TELA 5: FIM ===== -->
+  <div id="tela-fim" class="tela">
+    <div class="fim-header">
+      <span class="big-icon">🎓</span>
+      <h2 id="fim-titulo">Aventura Concluída!</h2>
+      <p id="fim-sub">Você completou todos os 10 níveis!</p>
+    </div>
+
+    <div style="text-align:center; margin-bottom: 24px;">
+      <div style="font-size:2.8rem; letter-spacing:4px;">⭐⭐⭐⭐⭐</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="valor" id="fim-pontos">0</div>
+        <div class="label">Total de Pontos</div>
+      </div>
+      <div class="stat-card">
+        <div class="valor">10</div>
+        <div class="label">Níveis Completos</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="reiniciarJogo()" style="margin-top: 8px;">🔄 Jogar Novamente</button>
+    <button class="btn btn-secondary" onclick="voltarInicio()">🏠 Início</button>
+  </div>
+
+</div>
+
+<!-- MODAL FIM DE VIDAS -->
+<div class="modal-overlay" id="modal-vidas">
+  <div class="modal-box">
+    <span class="modal-icon">💔</span>
+    <h3>Sem vidas!</h3>
+    <p id="modal-msg">Não desanime! Cada erro é uma lição. Vamos tentar de novo?</p>
+    <button class="btn btn-primary" onclick="fecharModalReinicio(true)">🔄 Tentar de novo</button>
+    <button class="btn btn-secondary" onclick="fecharModalReinicio(false)" style="margin-top:10px;">🗺 Ir ao Mapa</button>
+  </div>
+</div>
+
+<!-- CONFETTI -->
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+/* ================================================================
+   ESTADO
+   ================================================================ */
+let jogador = { nome:'', idade:0, pontos:0, nivel:1, vidas:3 };
+let nivelAtual = 1;
+let perguntaIdx = 0;
+let acertosRodada = 0;
+let pontosRodada  = 0;
+let timerInterval = null;
+let tempoRestante = 30;
+let tempoInicio   = 0;
+let tempos = [];
+let usouDica = false;
+let nivelConcluido = Array(10).fill(false);
+let bloqueado = false;
+
+/* ================================================================
+   BANCO DE QUESTÕES — 10 NÍVEIS, 5 PERGUNTAS CADA
+   ================================================================ */
+const niveis = [
+  /* N1 */ {
+    titulo:'As Vogais', emoji:'🔤', cor:'#E91E8C', tempo:40,
+    perguntas:[
+      { tag:'Vogal', tagCor:'#E91E8C', emoji:'🅰️',
+        enunciado:'Qual letra é uma VOGAL?',
+        opcoes:['B','A','C','D'], correta:1,
+        dica:'Vogais são: A, E, I, O, U',
+        exp:'A letra A é uma vogal! As vogais são: A, E, I, O, U 🎵' },
+      { tag:'Vogal', tagCor:'#E91E8C', emoji:'🦁',
+        enunciado:'A palavra LEÃO começa com qual vogal?',
+        opcoes:['I','U','E','A'], correta:2,
+        dica:'Fale a palavra: LE-ÃO. Qual é a primeira letra?',
+        exp:'LEÃO começa com E — uma vogal! 🦁' },
+      { tag:'Vogal', tagCor:'#E91E8C', emoji:'🍎',
+        enunciado:'ABACAXI tem quantas vogais?',
+        opcoes:['2','3','4','5'], correta:2,
+        dica:'A-B-A-C-A-X-I: sublinhe as vogais!',
+        exp:'A-B-A-C-A-X-I → A, A, A, I = 4 vogais! 🍎' },
+      { tag:'Vogal', tagCor:'#E91E8C', emoji:'🐘',
+        enunciado:'A palavra ELEFANTE começa com qual letra?',
+        opcoes:['A','E','I','O'], correta:1,
+        dica:'E-LE-FAN-TE. Qual é a primeira sílaba?',
+        exp:'ELEFANTE começa com E! 🐘' },
+      { tag:'Vogal', tagCor:'#E91E8C', emoji:'🌙',
+        enunciado:'Qual dessas palavras NÃO começa com vogal?',
+        opcoes:['Urso','Ovo','Bola','Iglu'], correta:2,
+        dica:'Vogais são A, E, I, O, U. Qual começa diferente?',
+        exp:'BOLA começa com B, uma consoante! 🌙' },
+    ]
+  },
+  /* N2 */ {
+    titulo:'Sílabas', emoji:'👏', cor:'#9C27B0', tempo:38,
+    perguntas:[
+      { tag:'Sílaba', tagCor:'#9C27B0', emoji:'🐱',
+        enunciado:'Quantas sílabas tem GATO?',
+        opcoes:['1','2','3','4'], correta:1,
+        dica:'Bata palmas: GA-TO!',
+        exp:'GA-TO = 2 sílabas! Bata palmas! 🐱' },
+      { tag:'Sílaba', tagCor:'#9C27B0', emoji:'🦋',
+        enunciado:'Quantas sílabas tem BORBOLETA?',
+        opcoes:['3','4','5','2'], correta:1,
+        dica:'BOR-BO-LE-TA — bata as palmas!',
+        exp:'BOR-BO-LE-TA = 4 sílabas! 🦋' },
+      { tag:'Sílaba', tagCor:'#9C27B0', emoji:'☀️',
+        enunciado:'Qual é a primeira sílaba de SOLAR?',
+        opcoes:['LAR','SO','OL','AR'], correta:1,
+        dica:'SO-LAR. Qual é a primeira parte?',
+        exp:'SO-LAR: a primeira sílaba é SO! ☀️' },
+      { tag:'Sílaba', tagCor:'#9C27B0', emoji:'🐢',
+        enunciado:'Quantas sílabas tem TARTARUGA?',
+        opcoes:['3','4','5','6'], correta:1,
+        dica:'TAR-TA-RU-GA — conte as batidas!',
+        exp:'TAR-TA-RU-GA = 4 sílabas! 🐢' },
+      { tag:'Sílaba', tagCor:'#9C27B0', emoji:'🌸',
+        enunciado:'Qual palavra tem 1 sílaba apenas?',
+        opcoes:['Casa','Flor','Mesa','Livro'], correta:1,
+        dica:'Qual você fala sem nenhuma pausa?',
+        exp:'FLOR tem apenas 1 sílaba! 🌸' },
+    ]
+  },
+  /* N3 */ {
+    titulo:'Rimas', emoji:'🎵', cor:'#2196F3', tempo:35,
+    perguntas:[
+      { tag:'Rima', tagCor:'#2196F3', emoji:'🐟',
+        enunciado:'Qual palavra rima com PEIXE?',
+        opcoes:['Caixa','Beijo','Deixa','Frango'], correta:2,
+        dica:'Rima = termina com som parecido!',
+        exp:'PEIXE rima com DEIXA! 🐟🎵' },
+      { tag:'Rima', tagCor:'#2196F3', emoji:'🌹',
+        enunciado:'Qual palavra rima com FLOR?',
+        opcoes:['Flecha','Amor','Fada','Boto'], correta:1,
+        dica:'FLO-R... AMOR... ouça o som final!',
+        exp:'FLOR rima com AMOR! ❤️🌹' },
+      { tag:'Rima', tagCor:'#2196F3', emoji:'🐰',
+        enunciado:'O que rima com COELHO?',
+        opcoes:['Espelho','Gato','Mesa','Pato'], correta:0,
+        dica:'COE-LHO... ESPE-LHO... ouça!',
+        exp:'COELHO rima com ESPELHO! 🐰✨' },
+      { tag:'Rima', tagCor:'#2196F3', emoji:'🍞',
+        enunciado:'Qual rima com PÃO?',
+        opcoes:['Maçã','Mão','Peixe','Carro'], correta:1,
+        dica:'PÃO... MÃO... termina em ÃO!',
+        exp:'PÃO rima com MÃO! ✋🍞' },
+      { tag:'Rima', tagCor:'#2196F3', emoji:'🌊',
+        enunciado:'O que rima com MAR?',
+        opcoes:['Terra','Cantar','Nuvem','Pedra'], correta:1,
+        dica:'MAR... CANTAR... termina em AR!',
+        exp:'MAR rima com CANTAR! 🌊🎶' },
+    ]
+  },
+  /* N4 */ {
+    titulo:'Singular e Plural', emoji:'📝', cor:'#FF5722', tempo:35,
+    perguntas:[
+      { tag:'Plural', tagCor:'#FF5722', emoji:'🐶',
+        enunciado:'Qual é o plural de CACHORRO?',
+        opcoes:['Cachorro','Cachorros','Cachorres','Cachorrim'], correta:1,
+        dica:'Para a maioria das palavras, adicione -S no final!',
+        exp:'Um CACHORRO, dois CACHORROS! 🐶🐶' },
+      { tag:'Plural', tagCor:'#FF5722', emoji:'🌺',
+        enunciado:'Plural de FLOR é...',
+        opcoes:['Flors','Flores','Floris','Floris'], correta:1,
+        dica:'Palavras terminadas em R formam plural com -ES',
+        exp:'FLOR → FLORES! Palavras em -R ganham -ES! 🌸🌸' },
+      { tag:'Plural', tagCor:'#FF5722', emoji:'📖',
+        enunciado:'Qual é o plural de LIVRO?',
+        opcoes:['Livros','Livri','Livre','Livrin'], correta:0,
+        dica:'Adicione -S no final!',
+        exp:'LIVRO → LIVROS! 📚' },
+      { tag:'Plural', tagCor:'#FF5722', emoji:'🏠',
+        enunciado:'Plural de CASARÃO é...',
+        opcoes:['Casarões','Casarãos','Casarins','Casarões'], correta:0,
+        dica:'Palavras em -ÃO geralmente formam plural em -ÕES',
+        exp:'CASARÃO → CASARÕES! Palavras em -ÃO → -ÕES! 🏡' },
+      { tag:'Plural', tagCor:'#FF5722', emoji:'🌿',
+        enunciado:'Plural de RAIZ é...',
+        opcoes:['Raizs','Raizes','Raízes','Raizi'], correta:2,
+        dica:'Palavras em -Z formam plural em -ZES',
+        exp:'RAIZ → RAÍZES! Palavras em -Z ganham -ZES! 🌿' },
+    ]
+  },
+  /* N5 */ {
+    titulo:'Gênero das Palavras', emoji:'🌟', cor:'#4CAF50', tempo:32,
+    perguntas:[
+      { tag:'Gênero', tagCor:'#4CAF50', emoji:'🦁',
+        enunciado:'Como se chama a fêmea do LEÃO?',
+        opcoes:['Leoa','Leãona','Leonessa','Leãoa'], correta:0,
+        dica:'O masculino é leão, o feminino é...',
+        exp:'O macho é LEÃO e a fêmea é LEOA! 🦁💛' },
+      { tag:'Gênero', tagCor:'#4CAF50', emoji:'👑',
+        enunciado:'Feminino de REI é...',
+        opcoes:['Reia','Rainha','Reine','Reis'], correta:1,
+        dica:'Pense em castelos e coroas!',
+        exp:'O REI e a RAINHA! 👑💜' },
+      { tag:'Gênero', tagCor:'#4CAF50', emoji:'🐓',
+        enunciado:'O feminino de GALO é...',
+        opcoes:['Galinha','Gala','Galoa','Galine'], correta:0,
+        dica:'Pense no animal da fazenda que bota ovos!',
+        exp:'O GALO e a GALINHA! 🐓🐔' },
+      { tag:'Gênero', tagCor:'#4CAF50', emoji:'🎬',
+        enunciado:'Masculino de ATRIZ é...',
+        opcoes:['Ator','Atriso','Atrim','Atrin'], correta:0,
+        dica:'Pessoas que atuam em filmes e novelas!',
+        exp:'O ATOR e a ATRIZ! 🎬🌟' },
+      { tag:'Gênero', tagCor:'#4CAF50', emoji:'🐺',
+        enunciado:'Feminino de LOBO é...',
+        opcoes:['Lobinha','Loba','Loboa','Lobeta'], correta:1,
+        dica:'Mesma raiz, terminação diferente!',
+        exp:'O LOBO e a LOBA! 🐺🐺' },
+    ]
+  },
+  /* N6 */ {
+    titulo:'Sinônimos', emoji:'💬', cor:'#FF9800', tempo:32,
+    perguntas:[
+      { tag:'Sinônimo', tagCor:'#FF9800', emoji:'😄',
+        enunciado:'Qual é o sinônimo de ALEGRE?',
+        opcoes:['Triste','Feliz','Bravo','Cansado'], correta:1,
+        dica:'Sinônimo é uma palavra com o mesmo sentido!',
+        exp:'ALEGRE e FELIZ têm o mesmo sentido! 😄💛' },
+      { tag:'Sinônimo', tagCor:'#FF9800', emoji:'🏃',
+        enunciado:'Sinônimo de CORRER é...',
+        opcoes:['Sentar','Dormir','Apressar-se','Comer'], correta:2,
+        dica:'Quando você vai rápido com os pés!',
+        exp:'CORRER e APRESSAR-SE têm sentido parecido! 🏃💨' },
+      { tag:'Sinônimo', tagCor:'#FF9800', emoji:'🏠',
+        enunciado:'Sinônimo de CASA é...',
+        opcoes:['Escola','Lar','Rua','Parque'], correta:1,
+        dica:'Onde você mora e se sente acolhido!',
+        exp:'CASA e LAR têm o mesmo sentido! 🏠❤️' },
+      { tag:'Sinônimo', tagCor:'#FF9800', emoji:'🌸',
+        enunciado:'Sinônimo de BONITO é...',
+        opcoes:['Feio','Lindo','Estranho','Pequeno'], correta:1,
+        dica:'Como você descreve algo que agrada os olhos?',
+        exp:'BONITO e LINDO são sinônimos! 🌸✨' },
+      { tag:'Sinônimo', tagCor:'#FF9800', emoji:'🧠',
+        enunciado:'Sinônimo de INTELIGENTE é...',
+        opcoes:['Burro','Preguiçoso','Esperto','Lento'], correta:2,
+        dica:'Alguém que aprende e resolve problemas!',
+        exp:'INTELIGENTE e ESPERTO têm o mesmo sentido! 🧠⚡' },
+    ]
+  },
+  /* N7 */ {
+    titulo:'Antônimos', emoji:'🔄', cor:'#00BCD4', tempo:30,
+    perguntas:[
+      { tag:'Antônimo', tagCor:'#00BCD4', emoji:'🌡️',
+        enunciado:'Antônimo (oposto) de QUENTE é...',
+        opcoes:['Morno','Frio','Quentinho','Gelado'], correta:1,
+        dica:'Antônimo é o oposto, o contrário!',
+        exp:'O oposto de QUENTE é FRIO! 🌡️❄️' },
+      { tag:'Antônimo', tagCor:'#00BCD4', emoji:'🌞',
+        enunciado:'Antônimo de DIA é...',
+        opcoes:['Tarde','Manhã','Noite','Cedo'], correta:2,
+        dica:'Quando o sol some e as estrelas aparecem!',
+        exp:'O oposto de DIA é NOITE! 🌙⭐' },
+      { tag:'Antônimo', tagCor:'#00BCD4', emoji:'📏',
+        enunciado:'Antônimo de GRANDE é...',
+        opcoes:['Enorme','Gigante','Médio','Pequeno'], correta:3,
+        dica:'Como se chama uma coisa que não é grande?',
+        exp:'O oposto de GRANDE é PEQUENO! 📏' },
+      { tag:'Antônimo', tagCor:'#00BCD4', emoji:'💔',
+        enunciado:'Antônimo de AMOR é...',
+        opcoes:['Carinho','Afeto','Ódio','Abraço'], correta:2,
+        dica:'O sentimento oposto ao amor!',
+        exp:'O oposto de AMOR é ÓDIO! 💔' },
+      { tag:'Antônimo', tagCor:'#00BCD4', emoji:'🌱',
+        enunciado:'Antônimo de VELHO é...',
+        opcoes:['Antigo','Jovem','Adulto','Ancião'], correta:1,
+        dica:'Como chamamos alguém com pouca idade?',
+        exp:'O oposto de VELHO é JOVEM! 🌱✨' },
+    ]
+  },
+  /* N8 */ {
+    titulo:'Ortografia', emoji:'✍️', cor:'#673AB7', tempo:30,
+    perguntas:[
+      { tag:'Ortografia', tagCor:'#673AB7', emoji:'🐴',
+        enunciado:'Qual é a grafia CORRETA?',
+        opcoes:['Cavalo','Cavallo','Kabalo','Kavalo'], correta:0,
+        dica:'A letra C faz som de K antes de A, O, U',
+        exp:'CAVALO! C antes de A, O, U faz som de K! 🐴' },
+      { tag:'Ortografia', tagCor:'#673AB7', emoji:'🌿',
+        enunciado:'Como se escreve a planta medicinal?',
+        opcoes:['Erva','Herba','Erba','Herva'], correta:0,
+        dica:'O H no início pode ser mudo em português!',
+        exp:'ERVA! Sem H nessa palavra! 🌿' },
+      { tag:'Ortografia', tagCor:'#673AB7', emoji:'🏖️',
+        enunciado:'Qual escrita está CORRETA?',
+        opcoes:['Praiha','Praya','Praia','Praia'], correta:2,
+        dica:'O som de "ia" no final: usa-se ia, não iha',
+        exp:'PRAIA! Terminação -aia, sem H! 🏖️' },
+      { tag:'Ortografia', tagCor:'#673AB7', emoji:'🎨',
+        enunciado:'Como se escreve a arte visual de colorir?',
+        opcoes:['Pintura','Pinttura','Pinturra','Pintuura'], correta:0,
+        dica:'Uma R ou duas? Consoante simples no meio!',
+        exp:'PINTURA! Só um R! 🎨' },
+      { tag:'Ortografia', tagCor:'#673AB7', emoji:'🚂',
+        enunciado:'Qual é o transporte escrito corretamente?',
+        opcoes:['Trem','Tren','Treim','Treyn'], correta:0,
+        dica:'A vogal nasal no final: M ou N?',
+        exp:'TREM! Termina em M! 🚂💨' },
+    ]
+  },
+  /* N9 */ {
+    titulo:'Acentuação', emoji:'📌', cor:'#E91E63', tempo:28,
+    perguntas:[
+      { tag:'Acento', tagCor:'#E91E63', emoji:'☕',
+        enunciado:'Qual palavra está acentuada CORRETAMENTE?',
+        opcoes:['Café','Cafe','Cafè','Cáfe'], correta:0,
+        dica:'A sílaba tônica de CA-FÉ é FÉ!',
+        exp:'CAFÉ! A última sílaba é a mais forte e recebe acento agudo! ☕' },
+      { tag:'Acento', tagCor:'#E91E63', emoji:'🌳',
+        enunciado:'Como se escreve corretamente a árvore?',
+        opcoes:['Arvore','Árvore','Arvoré','Arvorê'], correta:1,
+        dica:'A sílaba forte é ÁR-vo-re (a primeira!)',
+        exp:'ÁRVORE! A sílaba tônica é a primeira: ÁR! 🌳' },
+      { tag:'Acento', tagCor:'#E91E63', emoji:'💧',
+        enunciado:'Qual forma está correta?',
+        opcoes:['Agua','Àgua','Água','Agúa'], correta:2,
+        dica:'Á-gua: a primeira sílaba é a forte!',
+        exp:'ÁGUA! A sílaba Á é a mais forte! 💧' },
+      { tag:'Acento', tagCor:'#E91E63', emoji:'🚌',
+        enunciado:'Qual está correto?',
+        opcoes:['Ônibus','Onibus','Onîbus','Ônibuś'], correta:0,
+        dica:'A sílaba forte é Ô-ni-bus (a primeira!)',
+        exp:'ÔNIBUS! O Ô fechado na primeira sílaba! 🚌' },
+      { tag:'Acento', tagCor:'#E91E63', emoji:'🍋',
+        enunciado:'Como se escreve a fruta azeda?',
+        opcoes:['Limao','Limão','Limaõ','Limãu'], correta:1,
+        dica:'Palavras nasais terminadas em ão levam til!',
+        exp:'LIMÃO! O til (~) marca a nasalidade! 🍋' },
+    ]
+  },
+  /* N10 */ {
+    titulo:'Interpretação de Texto', emoji:'🧠', cor:'#FF5722', tempo:45,
+    perguntas:[
+      { tag:'Interpretação', tagCor:'#FF5722', emoji:'📖',
+        enunciado:'"O menino correu para a escola porque ia atrasar." Por que ele correu?',
+        opcoes:['Por diversão','Estava com medo','Ia atrasar','Queria exercício'], correta:2,
+        dica:'Leia a parte depois de "porque"!',
+        exp:'O texto diz que ele correu PORQUE ia atrasar! 📖⏰' },
+      { tag:'Interpretação', tagCor:'#FF5722', emoji:'🌧️',
+        enunciado:'"Ana olhou pela janela e viu nuvens escuras." Que tempo provavelmente fará?',
+        opcoes:['Sol forte','Chuva','Neve','Vento frio'], correta:1,
+        dica:'Nuvens escuras = ?',
+        exp:'Nuvens escuras indicam CHUVA! 🌧️☁️' },
+      { tag:'Interpretação', tagCor:'#FF5722', emoji:'🐶',
+        enunciado:'"Tob abanou o rabo e lambeu o rosto de Pedro." Tob é...',
+        opcoes:['Um gato','Um cachorro','Um pássaro','Um coelho'], correta:1,
+        dica:'Qual animal abana o rabo e lambe?',
+        exp:'Tob é um CACHORRO! Cães abanam o rabo! 🐶❤️' },
+      { tag:'Interpretação', tagCor:'#FF5722', emoji:'🌅',
+        enunciado:'"Quando o sol se pôs, Maria acendeu as luzes." Quando isso aconteceu?',
+        opcoes:['De manhã','Ao meio-dia','À tarde','Ao anoitecer'], correta:3,
+        dica:'O sol se pôr = ?',
+        exp:'O sol se PÕE no anoitecer! 🌅🌙' },
+      { tag:'Interpretação', tagCor:'#FF5722', emoji:'📝',
+        enunciado:'"Lucas estudou muito e tirou nota 10." O que podemos concluir?',
+        opcoes:['Estudar não adianta','O esforço trouxe resultado','Ele teve sorte','A prova era fácil'], correta:1,
+        dica:'Há uma relação de causa e efeito!',
+        exp:'O ESFORÇO DE LUCAS trouxe a nota 10! 📚⭐' },
+    ]
+  }
+];
+
+const conquistas = [
+  { emoji:'🔤', nome:'Mestre das Vogais',    desc:'Você domina as vogais!' },
+  { emoji:'👏', nome:'Rei das Sílabas',      desc:'Sílabas sem segredo!' },
+  { emoji:'🎵', nome:'Poeta Rimador',        desc:'Você rima muito bem!' },
+  { emoji:'📚', nome:'Guardião do Plural',   desc:'Plural dominado!' },
+  { emoji:'⚡', nome:'Gênio do Gênero',      desc:'Masculino e feminino!' },
+  { emoji:'💡', nome:'Mestre Sinônimos',     desc:'Palavras com o mesmo sentido!' },
+  { emoji:'🔄', nome:'Rei dos Opostos',      desc:'Antônimos no sangue!' },
+  { emoji:'✍️', nome:'Escrita Perfeita',     desc:'Ortografia campeã!' },
+  { emoji:'📌', nome:'Acento Certeiro',      desc:'Acentuação no ponto!' },
+  { emoji:'🏆', nome:'Mestre do Português',  desc:'Você é incrível!' },
+];
+
+/* ================================================================
+   UTILITÁRIOS
+   ================================================================ */
+function mostrarTela(id) {
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById(id).classList.add('ativa');
+}
+
+function voltarInicio() {
+  clearInterval(timerInterval);
+  jogador = { nome:'', idade:0, pontos:0, nivel:1, vidas:3 };
+  nivelAtual = 1;
+  nivelConcluido = Array(10).fill(false);
+  document.getElementById('input-nome').value = '';
+  document.getElementById('input-idade').value = '';
+  mostrarTela('tela-inicio');
+}
+
+function confirmarVoltarMapa() {
+  clearInterval(timerInterval);
+  irParaMapa();
+}
+
+/* ================================================================
+   TELA INÍCIO
+   ================================================================ */
+function comecarJogo() {
+  const nome  = document.getElementById('input-nome').value.trim();
+  const idadeStr = document.getElementById('input-idade').value;
+  const idade = parseInt(idadeStr);
+  if (!nome)                   { flash('input-nome',  '✏️ Escreva seu nome!'); return; }
+  if (!idadeStr || idade < 4 || idade > 99) { flash('input-idade', '🎂 Idade inválida!'); return; }
+
+  jogador = { nome, idade, pontos:0, nivel:1, vidas:3 };
+  nivelAtual = 1;
+  nivelConcluido = Array(10).fill(false);
+  irParaMapa();
+}
+
+function flash(id, msg) {
+  const el = document.getElementById(id);
+  el.style.borderColor = 'var(--red)';
+  el.style.boxShadow   = '0 0 0 3px rgba(239,68,68,0.15)';
+  el.placeholder = msg;
+  setTimeout(() => {
+    el.style.borderColor = '';
+    el.style.boxShadow   = '';
+    el.placeholder = id === 'input-nome' ? 'Como podemos te chamar?' : 'Ex: 12';
+  }, 1800);
+}
+
+/* ================================================================
+   MAPA
+   ================================================================ */
+function irParaMapa() {
+  clearInterval(timerInterval);
+  document.getElementById('nome-mapa-display').textContent = jogador.nome || '—';
+  document.getElementById('sub-mapa-display').textContent  = `⭐ ${jogador.pontos} pontos acumulados`;
+  document.getElementById('total-pontos-badge').textContent = `⭐ ${jogador.pontos} pts`;
+  renderizarMapa();
+  mostrarTela('tela-mapa');
+}
+
+function renderizarMapa() {
+  const grid = document.getElementById('mapa-grid');
+  grid.innerHTML = '';
+  niveis.forEach((n, i) => {
+    const num = i + 1;
+    const div = document.createElement('div');
+    div.className = 'nivel-node';
+
+    if (nivelConcluido[i]) {
+      div.classList.add('completo');
+    } else if (num === nivelAtual) {
+      div.classList.add('atual');
+    } else if (num < nivelAtual) {
+      div.classList.add('desbloqueado');
+    }
+
+    div.innerHTML = `<span class="n-emoji">${n.emoji}</span><span class="n-num">N${num}</span>`;
+    div.title = n.titulo;
+
+    if (num <= nivelAtual) {
+      div.onclick = () => { nivelAtual = num; iniciarNivel(); };
+    }
+    grid.appendChild(div);
+  });
+
+  const btn = document.getElementById('btn-jogar-nivel');
+  if (nivelAtual > 10) {
+    btn.textContent = '🎓 Ver Resultado Final';
+    btn.onclick = mostrarFimDeJogo;
+  } else {
+    const n = niveis[nivelAtual - 1];
+    btn.textContent = `▶ Nível ${nivelAtual}: ${n.titulo}`;
+    btn.onclick = iniciarNivel;
+  }
+}
+
+/* ================================================================
+   INICIAR NÍVEL
+   ================================================================ */
+function iniciarNivel() {
+  if (nivelAtual > 10) { mostrarFimDeJogo(); return; }
+  perguntaIdx      = 0;
+  acertosRodada    = 0;
+  pontosRodada     = 0;
+  tempos           = [];
+  jogador.vidas    = 3;
+  bloqueado        = false;
+  atualizarHUD();
+  carregarPergunta();
+  mostrarTela('tela-jogo');
+}
+
+/* ================================================================
+   HUD
+   ================================================================ */
+function atualizarHUD() {
+  const n = niveis[nivelAtual - 1];
+  document.getElementById('hud-nivel').textContent  = `Nível ${nivelAtual} · ${n.titulo}`;
+  document.getElementById('hud-pontos').textContent = `⭐ ${jogador.pontos}`;
+  const pct = (perguntaIdx / n.perguntas.length) * 100;
+  document.getElementById('hud-xp').style.width     = `${pct}%`;
+  const v = jogador.vidas;
+  document.getElementById('hud-vidas').textContent  = '❤️'.repeat(v) + '🖤'.repeat(3 - v);
+}
+
+/* ================================================================
+   CARREGAR PERGUNTA
+   ================================================================ */
+function carregarPergunta() {
+  const n = niveis[nivelAtual - 1];
+  const p = n.perguntas[perguntaIdx];
+  usouDica  = false;
+  bloqueado = false;
+
+  document.getElementById('dica-box').classList.remove('visivel');
+  document.getElementById('feedback-box').classList.remove('mostrar');
+
+  const tag = document.getElementById('tipo-tag');
+  tag.textContent    = p.tag;
+  tag.style.background = p.tagCor;
+
+  document.getElementById('emoji-q').textContent   = p.emoji;
+  document.getElementById('enunciado').textContent  = p.enunciado;
+  document.getElementById('pergunta-num').textContent = `${perguntaIdx + 1} de ${n.perguntas.length}`;
+
+  const area = document.getElementById('area-alt');
+  area.innerHTML = '';
+  p.opcoes.forEach((op, i) => {
+    const btn = document.createElement('button');
+    btn.className   = 'alt-btn';
+    btn.textContent = op;
+    btn.onclick     = () => { if (!bloqueado) verificarResposta(i, btn); };
+    area.appendChild(btn);
+  });
+
+  atualizarHUD();
+  iniciarTimer(n.tempo);
+  tempoInicio = Date.now();
+}
+
+/* ================================================================
+   TIMER
+   ================================================================ */
+function iniciarTimer(seg) {
+  clearInterval(timerInterval);
+  tempoRestante = seg;
+  atualizarTimerUI(seg);
+  timerInterval = setInterval(() => {
+    tempoRestante--;
+    atualizarTimerUI(tempoRestante);
+    if (tempoRestante <= 0) {
+      clearInterval(timerInterval);
+      tempoEsgotado();
+    }
+  }, 1000);
+}
+
+function atualizarTimerUI(t) {
+  const n    = niveis[nivelAtual - 1];
+  const pct  = Math.max(0, (t / n.tempo) * 100);
+  const bar  = document.getElementById('timer-bar');
+  bar.style.width = `${pct}%`;
+  bar.className   = 'timer-bar ' + (pct > 50 ? 'timer-ok' : pct > 25 ? 'timer-warn' : 'timer-danger');
+  document.getElementById('timer-num').textContent = Math.max(0, t);
+}
+
+function tempoEsgotado() {
+  if (bloqueado) return;
+  bloqueado = true;
+  const n = niveis[nivelAtual - 1];
+  const p = n.perguntas[perguntaIdx];
+  desabilitarBotoes();
+  destacarCorreto(p.correta);
+  jogador.vidas = Math.max(0, jogador.vidas - 1);
+  atualizarHUD();
+  mostrarFeedback(false, '⏰ Tempo esgotado!', `A resposta era: ${p.opcoes[p.correta]}`);
+  setTimeout(proximaPergunta, 2400);
+}
+
+/* ================================================================
+   VERIFICAR RESPOSTA
+   ================================================================ */
+function verificarResposta(idx, btn) {
+  if (bloqueado) return;
+  bloqueado = true;
+  clearInterval(timerInterval);
+
+  const n = niveis[nivelAtual - 1];
+  const p = n.perguntas[perguntaIdx];
+  const tempo = Math.round((Date.now() - tempoInicio) / 1000);
+  tempos.push(tempo);
+
+  desabilitarBotoes();
+
+  if (idx === p.correta) {
+    btn.classList.add('correta');
+    const bonus  = usouDica ? 5 : 10;
+    const ganho  = bonus + Math.max(0, tempoRestante);
+    jogador.pontos += ganho;
+    pontosRodada   += ganho;
+    acertosRodada++;
+    mostrarFeedback(true, `🎉 Correto! +${ganho} pts`, p.exp);
+    setTimeout(proximaPergunta, 2400);
+  } else {
+    btn.classList.add('errada');
+    destacarCorreto(p.correta);
+    jogador.vidas = Math.max(0, jogador.vidas - 1);
+    atualizarHUD();
+    mostrarFeedback(false, '❌ Incorreto!', p.exp);
+    if (jogador.vidas === 0) {
+      setTimeout(abrirModalVidas, 2400);
+    } else {
+      setTimeout(proximaPergunta, 2400);
+    }
+  }
+}
+
+function desabilitarBotoes() {
+  document.querySelectorAll('.alt-btn').forEach(b => b.disabled = true);
+}
+function destacarCorreto(idx) {
+  const btns = document.querySelectorAll('.alt-btn');
+  if (btns[idx]) btns[idx].classList.add('correta');
+}
+
+/* ================================================================
+   DICA
+   ================================================================ */
+function mostrarDica() {
+  const p = niveis[nivelAtual - 1].perguntas[perguntaIdx];
+  document.getElementById('dica-texto').textContent = p.dica;
+  document.getElementById('dica-box').classList.add('visivel');
+  usouDica = true;
+}
+
+/* ================================================================
+   FEEDBACK
+   ================================================================ */
+function mostrarFeedback(ok, titulo, msg) {
+  const box = document.getElementById('feedback-box');
+  box.className = `feedback-box mostrar ${ok ? 'certo' : 'errado'}`;
+  document.getElementById('fb-icone').textContent  = ok ? '✅' : '❌';
+  document.getElementById('fb-titulo').textContent = titulo;
+  document.getElementById('fb-msg').textContent    = msg || '';
+}
+
+/* ================================================================
+   MODAL SEM VIDAS
+   ================================================================ */
+function abrirModalVidas() {
+  document.getElementById('modal-msg').textContent =
+    `Não desanime, ${jogador.nome}! Cada erro é uma lição. Vamos tentar de novo?`;
+  document.getElementById('modal-vidas').classList.add('aberto');
+}
+function fecharModalReinicio(reiniciar) {
+  document.getElementById('modal-vidas').classList.remove('aberto');
+  if (reiniciar) { iniciarNivel(); }
+  else           { irParaMapa();   }
+}
+
+/* ================================================================
+   PRÓXIMA PERGUNTA
+   ================================================================ */
+function proximaPergunta() {
+  const n = niveis[nivelAtual - 1];
+  perguntaIdx++;
+  if (perguntaIdx >= n.perguntas.length) {
+    mostrarResultado();
+  } else {
+    carregarPergunta();
+  }
+}
+
+/* ================================================================
+   RESULTADO DO NÍVEL
+   ================================================================ */
+function mostrarResultado() {
+  clearInterval(timerInterval);
+  const n   = niveis[nivelAtual - 1];
+  const tot = n.perguntas.length;
+  const pct = acertosRodada / tot;
+  nivelConcluido[nivelAtual - 1] = pct >= 0.6;
+
+  const tempoMed = tempos.length ? Math.round(tempos.reduce((a,b)=>a+b,0)/tempos.length) : 0;
+  const estrelas = pct === 1 ? 3 : pct >= 0.6 ? 2 : 1;
+
+  // Estrelas visuais
+  const starsEl = document.getElementById('estrelas-res');
+  starsEl.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const s = document.createElement('span');
+    s.textContent = i < estrelas ? '⭐' : '☆';
+    s.style.opacity = i < estrelas ? '1' : '0.25';
+    starsEl.appendChild(s);
+  }
+
+  document.getElementById('stat-acertos').textContent = `${acertosRodada}/${tot}`;
+  document.getElementById('stat-pontos').textContent   = pontosRodada;
+  document.getElementById('stat-tempo').textContent    = `${tempoMed}s`;
+  document.getElementById('stat-nivel').textContent    = nivelAtual;
+
+  if (pct === 1) {
+    document.getElementById('res-icon').textContent  = '🏆';
+    document.getElementById('res-titulo').textContent = `Perfeito, ${jogador.nome}!`;
+    document.getElementById('res-sub').textContent    = 'Acertou tudo! Você é incrível! 🎉';
+    lancarConfetti();
+  } else if (pct >= 0.6) {
+    document.getElementById('res-icon').textContent  = '🎖️';
+    document.getElementById('res-titulo').textContent = `Muito bem, ${jogador.nome}!`;
+    document.getElementById('res-sub').textContent    = 'Continue assim, você está indo muito bem!';
+  } else {
+    document.getElementById('res-icon').textContent  = '💪';
+    document.getElementById('res-titulo').textContent = 'Continue tentando!';
+    document.getElementById('res-sub').textContent    = 'Cada erro é uma lição. Tente de novo!';
+  }
+
+  const conquista = document.getElementById('conquista-card');
+  if (pct >= 0.6) {
+    const c = conquistas[nivelAtual - 1];
+    document.getElementById('c-emoji').textContent = c.emoji;
+    document.getElementById('c-nome').textContent  = c.nome;
+    document.getElementById('c-desc').textContent  = c.desc;
+    conquista.classList.add('visivel');
+  } else {
+    conquista.classList.remove('visivel');
+  }
+
+  const btnProx = document.getElementById('btn-proximo');
+  if (nivelAtual >= 10) {
+    btnProx.textContent = '🎓 Ver Resultado Final';
+    btnProx.onclick     = mostrarFimDeJogo;
+  } else {
+    btnProx.textContent = `▶ Próximo: ${niveis[nivelAtual].titulo}`;
+    btnProx.onclick     = proximoNivel;
+  }
+
+  mostrarTela('tela-resultado');
+}
+
+function proximoNivel() {
+  if (nivelAtual < 10) { nivelAtual++; jogador.nivel = nivelAtual; iniciarNivel(); }
+  else { mostrarFimDeJogo(); }
+}
+
+/* ================================================================
+   FIM
+   ================================================================ */
+function mostrarFimDeJogo() {
+  document.getElementById('fim-titulo').textContent = `Parabéns, ${jogador.nome}! 🎓`;
+  document.getElementById('fim-sub').textContent    = 'Você completou a Aventura das Palavras!';
+  document.getElementById('fim-pontos').textContent = jogador.pontos;
+  lancarConfetti();
+  mostrarTela('tela-fim');
+}
+
+function reiniciarJogo() {
+  jogador = { nome:'', idade:0, pontos:0, nivel:1, vidas:3 };
+  nivelAtual = 1;
+  nivelConcluido = Array(10).fill(false);
+  document.getElementById('input-nome').value  = '';
+  document.getElementById('input-idade').value = '';
+  mostrarTela('tela-inicio');
+}
+
+/* ================================================================
+   CONFETTI
+   ================================================================ */
+function lancarConfetti() {
+  const wrap  = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const cores = ['#5C4FE8','#00B4A6','#F5A623','#E84F7B','#22C55E','#FFD93D','#a855f7','#06b6d4'];
+  for (let i = 0; i < 70; i++) {
+    const p   = document.createElement('div');
+    p.className = 'cp';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      width:${7+Math.random()*8}px;
+      height:${7+Math.random()*8}px;
+      background:${cores[Math.floor(Math.random()*cores.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${1.6+Math.random()*2}s;
+      animation-delay:${Math.random()*0.9}s;
+    `;
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.innerHTML = '', 5000);
+}
+
+/* ================================================================
+   ATALHOS DE TECLADO
+   ================================================================ */
+document.addEventListener('keydown', e => {
+  const tela = document.querySelector('.tela.ativa')?.id;
+  if (tela === 'tela-inicio' && e.key === 'Enter') comecarJogo();
+  if (tela === 'tela-jogo') {
+    const teclas = {'1':0,'2':1,'3':2,'4':3};
+    if (teclas[e.key] !== undefined) {
+      const btns = document.querySelectorAll('.alt-btn');
+      if (btns[teclas[e.key]] && !bloqueado) btns[teclas[e.key]].click();
+    }
+  }
+});
+</script>
+</body>
+</html>
